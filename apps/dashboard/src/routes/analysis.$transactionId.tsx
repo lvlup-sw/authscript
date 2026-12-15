@@ -301,7 +301,7 @@ function AnalysisPage() {
   const [selectedCriterion, setSelectedCriterion] = useState<{ met: boolean | null; label: string; reason: string } | null>(null);
   const [isReanalyzing, setIsReanalyzing] = useState(false);
   const [reanalyzedOverride, setReanalyzedOverride] = useState<{ confidence: number; criteria: PARequest['criteria'] } | null>(null);
-  const enteredAtRef = useRef<number>(Date.now());
+  const enteredAtRef = useRef(0);
   const submittedRef = useRef(false);
   const isSubmittingRef = useRef(false);
 
@@ -314,9 +314,12 @@ function AnalysisPage() {
   // On unmount (navigate away): add review time if user did not submit
   useEffect(() => {
     const id = transactionId;
+    const enteredAt = Date.now();
+    enteredAtRef.current = enteredAt;
+    submittedRef.current = false;
     return () => {
       if (submittedRef.current) return;
-      const elapsed = Math.floor((Date.now() - enteredAtRef.current) / 1000);
+      const elapsed = Math.floor((Date.now() - enteredAt) / 1000);
       if (elapsed > 0) {
         addReviewTimeMutation.mutate({ id, seconds: elapsed });
       }
